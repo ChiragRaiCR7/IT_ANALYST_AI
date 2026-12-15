@@ -1,0 +1,95 @@
+{
+  "case_id": "UC3-S02",
+  "run_id": "06753a18fd2b4b89b9cd7dd7ccc0e542",
+  "alert_id": "ALR-0143",
+  "alert": {
+    "alert_id": "ALR-0143",
+    "fired_at": "2026-10-13T12:51",
+    "service": "payment-adapter",
+    "metric": "error_rate_pct",
+    "value": 10.4,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [],
+    "changes": [
+      "CHG-7023"
+    ],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [
+    "change"
+  ],
+  "route": [
+    "change"
+  ],
+  "findings": [
+    {
+      "agent": "change",
+      "candidates": [
+        {
+          "reason_code": "CONFIG_CHANGE",
+          "service": "payment-adapter",
+          "ref": "CHG-7023",
+          "at": "2026-10-13T12:39",
+          "onset": "2026-10-13T12:45"
+        }
+      ],
+      "facts": {
+        "changes": [
+          {
+            "id": "CHG-7023",
+            "type": "config_change",
+            "service": "payment-adapter",
+            "at": "2026-10-13T12:39",
+            "summary": "gateway.timeout_ms 3000 -> 300",
+            "problem_started": "2026-10-13T12:45",
+            "minutes_until_problem": 6,
+            "supported": true,
+            "change_note": "# Change note CHG-7023\n\n**Service:** payment-adapter · **Setting:** `gateway.timeout_ms` from `3000` to `300` · **When:** 2026-10-13T12:39 · **By:** s.dutta\n\nLowering gateway timeout to fail fast during peak hours. Approved in change review.\n\n*Synthetic and fictional data.*\n"
+          }
+        ]
+      },
+      "summary": "The only supported change before the alert is CHG-7023, which lowered the gateway timeout from 3000 ms to 300 ms. This change directly affects the payment-adapter’s interaction with PayNimbus and is the most plausible cause of the sudden spike in error rate. No other changes are listed, so the others cannot be considered as potential causes."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-S02",
+    "decision": "revert_config",
+    "reason_code": "CONFIG_CHANGE",
+    "amount": null,
+    "citations": [
+      "ALR-0143",
+      "CHG-7023",
+      "runbooks/payment-adapter",
+      "IP5"
+    ],
+    "needs_human": true,
+    "trace_id": "06753a18fd2b4b89b9cd7dd7ccc0e542",
+    "root_cause_service": "payment-adapter",
+    "root_cause_ref": "CHG-7023",
+    "fix_target": "CHG-7023",
+    "timeline": [
+      {
+        "at": "2026-10-13T12:39",
+        "event": "CONFIG_CHANGE on payment-adapter",
+        "ref": "CHG-7023"
+      },
+      {
+        "at": "2026-10-13T12:45",
+        "event": "Errors or latency went abnormal on payment-adapter",
+        "ref": "payment-adapter"
+      },
+      {
+        "at": "2026-10-13T12:51",
+        "event": "Alert ALR-0143 fired on payment-adapter",
+        "ref": "ALR-0143"
+      }
+    ],
+    "summary": "The recent change CHG-7023 lowered the gateway timeout from 3000 ms to 300 ms, directly affecting the payment-adapter’s calls to PayNimbus. This reduction likely caused a surge in timeouts, explaining the error‑rate spike. No other changes were recorded, making this the most plausible cause."
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "case_id": "UC3-S04",
+  "run_id": "0f6fb0e5c6124505905ac729d3aa778e",
+  "alert_id": "ALR-0131",
+  "alert": {
+    "alert_id": "ALR-0131",
+    "fired_at": "2026-10-12T02:37",
+    "service": "checkout-api",
+    "metric": "error_rate_pct",
+    "value": 9.95,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [],
+    "changes": [
+      "CHG-7021",
+      "DEP-3034"
+    ],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [],
+  "route": [
+    "change"
+  ],
+  "findings": [
+    {
+      "agent": "change",
+      "candidates": [
+        {
+          "reason_code": "CONFIG_CHANGE",
+          "service": "inventory-service",
+          "ref": "CHG-7021",
+          "at": "2026-10-12T02:17",
+          "onset": "2026-10-12T02:20"
+        }
+      ],
+      "facts": {
+        "changes": [
+          {
+            "id": "CHG-7021",
+            "type": "config_change",
+            "service": "inventory-service",
+            "at": "2026-10-12T02:17",
+            "summary": "cache.ttl_s 300 -> 3",
+            "problem_started": "2026-10-12T02:20",
+            "minutes_until_problem": 3,
+            "supported": true,
+            "change_note": "# Change note CHG-7021\n\n**Service:** inventory-service · **Setting:** `cache.ttl_s` from `300` to `3` · **When:** 2026-10-12T02:17 · **By:** a.mehta\n\nReducing cache TTL so stock levels refresh faster on the product page.\n\n*Synthetic and fictional data.*\n"
+          },
+          {
+            "id": "DEP-3034",
+            "type": "deployment",
+            "service": "checkout-api",
+            "at": "2026-10-12T02:28",
+            "summary": "v5.21.3: Add feature flag for new banner",
+            "problem_started": "2026-10-12T02:25",
+            "minutes_until_problem": -3,
+            "supported": false,
+            "change_note": null
+          }
+        ]
+      },
+      "summary": "The only supported change in the window is CHG‑7021, which lowered inventory‑service cache TTL from 300 s to 3 s. That change is known to cause inventory errors that cascade to checkout, matching the timing and error‑rate spike. The deployment DEP‑3034 is marked unsupported and its minutes_until_problem is negative, indicating it was not considered a cause by the timing rule. Therefore CHG‑7021 is the most likely culprit."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-S04",
+    "decision": "revert_config",
+    "reason_code": "CONFIG_CHANGE",
+    "amount": null,
+    "citations": [
+      "ALR-0131",
+      "CHG-7021",
+      "runbooks/inventory-service",
+      "IP5",
+      "IP6"
+    ],
+    "needs_human": true,
+    "trace_id": "0f6fb0e5c6124505905ac729d3aa778e",
+    "root_cause_service": "inventory-service",
+    "root_cause_ref": "CHG-7021",
+    "fix_target": "CHG-7021",
+    "timeline": [
+      {
+        "at": "2026-10-12T02:17",
+        "event": "CONFIG_CHANGE on inventory-service",
+        "ref": "CHG-7021"
+      },
+      {
+        "at": "2026-10-12T02:20",
+        "event": "Errors or latency went abnormal on inventory-service",
+        "ref": "inventory-service"
+      },
+      {
+        "at": "2026-10-12T02:37",
+        "event": "Alert ALR-0131 fired on checkout-api",
+        "ref": "ALR-0131"
+      }
+    ],
+    "summary": "The change CHG‑7021 lowered the inventory‑service cache TTL, which is known to cause inventory errors that cascade to checkout. The timing aligns with the error‑rate spike observed at 02:37, making it the most likely cause."
+  }
+}

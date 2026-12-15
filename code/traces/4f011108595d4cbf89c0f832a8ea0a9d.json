@@ -1,0 +1,88 @@
+{
+  "case_id": "UC3-T01",
+  "run_id": "4f011108595d4cbf89c0f832a8ea0a9d",
+  "alert_id": "ALR-0109",
+  "alert": {
+    "alert_id": "ALR-0109",
+    "fired_at": "2026-10-06T00:46",
+    "service": "notification-service",
+    "metric": "error_rate_pct",
+    "value": 13.57,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [
+      "TextRelay SMS gateway"
+    ],
+    "changes": [
+      "DEP-3005"
+    ],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [
+    "provider",
+    "change"
+  ],
+  "route": [
+    "provider"
+  ],
+  "findings": [
+    {
+      "agent": "provider",
+      "candidates": [
+        {
+          "reason_code": "EXTERNAL_PROVIDER",
+          "service": "notification-service",
+          "ref": "TextRelay SMS gateway",
+          "at": "2026-10-06T00:26",
+          "onset": null
+        }
+      ],
+      "facts": {
+        "incidents": [
+          {
+            "provider": "TextRelay SMS gateway",
+            "service": "notification-service",
+            "start_at": "2026-10-06T00:26",
+            "end_at": "2026-10-06T01:36",
+            "status": "partial outage"
+          }
+        ]
+      },
+      "summary": "The incident with TextRelay SMS gateway began at 00:26 and is still ongoing, overlapping the hour before the alert at 00:46. It is affecting the notification-service, causing an elevated error rate."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-T01",
+    "decision": "escalate",
+    "reason_code": "EXTERNAL_PROVIDER",
+    "amount": null,
+    "citations": [
+      "ALR-0109",
+      "runbooks/notification-service",
+      "IP3"
+    ],
+    "needs_human": false,
+    "trace_id": "4f011108595d4cbf89c0f832a8ea0a9d",
+    "root_cause_service": "notification-service",
+    "root_cause_ref": "TextRelay SMS gateway",
+    "fix_target": null,
+    "timeline": [
+      {
+        "at": "2026-10-06T00:26",
+        "event": "EXTERNAL_PROVIDER on notification-service",
+        "ref": "TextRelay SMS gateway"
+      },
+      {
+        "at": "2026-10-06T00:46",
+        "event": "Alert ALR-0109 fired on notification-service",
+        "ref": "ALR-0109"
+      }
+    ],
+    "summary": "The TextRelay SMS gateway experienced an incident starting at 00:26, directly impacting the notification-service. This aligns with the elevated error rate observed at 00:46, making the external provider the most likely cause."
+  }
+}

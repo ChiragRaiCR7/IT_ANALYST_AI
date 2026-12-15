@@ -1,0 +1,96 @@
+{
+  "case_id": "UC3-T08",
+  "run_id": "b5df3a9d93104e788dfb036f597fec34",
+  "alert_id": "ALR-0164",
+  "alert": {
+    "alert_id": "ALR-0164",
+    "fired_at": "2026-10-18T06:45",
+    "service": "web-frontend",
+    "metric": "error_rate_pct",
+    "value": 7.35,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [],
+    "changes": [
+      "DEP-3058"
+    ],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [
+    "change"
+  ],
+  "route": [
+    "change"
+  ],
+  "findings": [
+    {
+      "agent": "change",
+      "candidates": [
+        {
+          "reason_code": "DEPLOY_REGRESSION",
+          "service": "payment-adapter",
+          "ref": "DEP-3058",
+          "at": "2026-10-18T06:20",
+          "onset": "2026-10-18T06:23"
+        }
+      ],
+      "facts": {
+        "changes": [
+          {
+            "id": "DEP-3058",
+            "type": "deployment",
+            "service": "payment-adapter",
+            "at": "2026-10-18T06:20",
+            "summary": "v4.4.3: Upgrade gateway SDK to 4.x",
+            "problem_started": "2026-10-18T06:23",
+            "minutes_until_problem": 3,
+            "supported": true,
+            "change_note": null
+          }
+        ]
+      },
+      "summary": "No supported change in the hour before the alert can be linked to the web‑frontend error rate spike. The only change listed (DEP‑3058) was a deployment to payment‑adapter, a service not listed as a dependency for web‑frontend in the runbook, and its problem start time (06:23) is far earlier than the alert fire time (06:45). Therefore the alert likely stems from an unrelated issue such as a dependency outage or an internal bug, not from the provided change."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-T08",
+    "decision": "rollback",
+    "reason_code": "DEPLOY_REGRESSION",
+    "amount": null,
+    "citations": [
+      "ALR-0164",
+      "DEP-3058",
+      "runbooks/payment-adapter",
+      "IP5",
+      "IP6"
+    ],
+    "needs_human": true,
+    "trace_id": "b5df3a9d93104e788dfb036f597fec34",
+    "root_cause_service": "payment-adapter",
+    "root_cause_ref": "DEP-3058",
+    "fix_target": "DEP-3058",
+    "timeline": [
+      {
+        "at": "2026-10-18T06:20",
+        "event": "DEPLOY_REGRESSION on payment-adapter",
+        "ref": "DEP-3058"
+      },
+      {
+        "at": "2026-10-18T06:23",
+        "event": "Errors or latency went abnormal on payment-adapter",
+        "ref": "payment-adapter"
+      },
+      {
+        "at": "2026-10-18T06:45",
+        "event": "Alert ALR-0164 fired on web-frontend",
+        "ref": "ALR-0164"
+      }
+    ],
+    "summary": "The only eligible cause is the deployment regression DEP-3058 to payment‑adapter. Although the change is not a listed dependency for web‑frontend and its timing precedes the alert, it remains the sole candidate per policy."
+  }
+}

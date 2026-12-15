@@ -1,0 +1,95 @@
+{
+  "case_id": "UC3-S01",
+  "run_id": "3ce465df674f4a32ba49aba817ef45da",
+  "alert_id": "ALR-0137",
+  "alert": {
+    "alert_id": "ALR-0137",
+    "fired_at": "2026-10-12T17:00",
+    "service": "checkout-api",
+    "metric": "error_rate_pct",
+    "value": 6.96,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [],
+    "changes": [
+      "DEP-3037"
+    ],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [
+    "change"
+  ],
+  "route": [
+    "change"
+  ],
+  "findings": [
+    {
+      "agent": "change",
+      "candidates": [
+        {
+          "reason_code": "DEPLOY_REGRESSION",
+          "service": "checkout-api",
+          "ref": "DEP-3037",
+          "at": "2026-10-12T16:52",
+          "onset": "2026-10-12T16:55"
+        }
+      ],
+      "facts": {
+        "changes": [
+          {
+            "id": "DEP-3037",
+            "type": "deployment",
+            "service": "checkout-api",
+            "at": "2026-10-12T16:52",
+            "summary": "v7.19.3: Refactor payment retry handling",
+            "problem_started": "2026-10-12T16:55",
+            "minutes_until_problem": 3,
+            "supported": true,
+            "change_note": null
+          }
+        ]
+      },
+      "summary": "The only supported change is DEP-3037, a deployment of checkout‑api at 16:52 that refactored payment retry handling. It started the problem at 16:55, just before the alert fired, making it the most likely cause. No other changes are listed, so the others cannot be responsible."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-S01",
+    "decision": "rollback",
+    "reason_code": "DEPLOY_REGRESSION",
+    "amount": null,
+    "citations": [
+      "ALR-0137",
+      "DEP-3037",
+      "runbooks/checkout-api",
+      "IP5"
+    ],
+    "needs_human": true,
+    "trace_id": "3ce465df674f4a32ba49aba817ef45da",
+    "root_cause_service": "checkout-api",
+    "root_cause_ref": "DEP-3037",
+    "fix_target": "DEP-3037",
+    "timeline": [
+      {
+        "at": "2026-10-12T16:52",
+        "event": "DEPLOY_REGRESSION on checkout-api",
+        "ref": "DEP-3037"
+      },
+      {
+        "at": "2026-10-12T16:55",
+        "event": "Errors or latency went abnormal on checkout-api",
+        "ref": "checkout-api"
+      },
+      {
+        "at": "2026-10-12T17:00",
+        "event": "Alert ALR-0137 fired on checkout-api",
+        "ref": "ALR-0137"
+      }
+    ],
+    "summary": "The deployment DEP-3037 of checkout‑api at 16:52 introduced a refactor of payment retry handling and the error rate spiked at 16:55, just before the alert fired. No other changes were recorded, making this deployment the most likely cause of the P1 error‑rate increase."
+  }
+}

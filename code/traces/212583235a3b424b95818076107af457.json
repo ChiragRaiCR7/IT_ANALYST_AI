@@ -1,0 +1,83 @@
+{
+  "case_id": "UC3-T02",
+  "run_id": "212583235a3b424b95818076107af457",
+  "alert_id": "ALR-0128",
+  "alert": {
+    "alert_id": "ALR-0128",
+    "fired_at": "2026-10-09T19:23",
+    "service": "payment-adapter",
+    "metric": "error_rate_pct",
+    "value": 13.71,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [
+      "PayNimbus payment gateway"
+    ],
+    "changes": [],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [],
+  "route": [
+    "provider"
+  ],
+  "findings": [
+    {
+      "agent": "provider",
+      "candidates": [
+        {
+          "reason_code": "EXTERNAL_PROVIDER",
+          "service": "payment-adapter",
+          "ref": "PayNimbus payment gateway",
+          "at": "2026-10-09T18:56",
+          "onset": null
+        }
+      ],
+      "facts": {
+        "incidents": [
+          {
+            "provider": "PayNimbus payment gateway",
+            "service": "payment-adapter",
+            "start_at": "2026-10-09T18:56",
+            "end_at": "2026-10-09T20:03",
+            "status": "degraded"
+          }
+        ]
+      },
+      "summary": "The incident with PayNimbus payment gateway started at 18:56 and ended at 20:03, overlapping the hour before the alert fired at 19:23. It affected the payment-adapter service, causing a degraded state and a spike in error rate."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-T02",
+    "decision": "escalate",
+    "reason_code": "EXTERNAL_PROVIDER",
+    "amount": null,
+    "citations": [
+      "ALR-0128",
+      "runbooks/payment-adapter",
+      "IP3"
+    ],
+    "needs_human": false,
+    "trace_id": "212583235a3b424b95818076107af457",
+    "root_cause_service": "payment-adapter",
+    "root_cause_ref": "PayNimbus payment gateway",
+    "fix_target": null,
+    "timeline": [
+      {
+        "at": "2026-10-09T18:56",
+        "event": "EXTERNAL_PROVIDER on payment-adapter",
+        "ref": "PayNimbus payment gateway"
+      },
+      {
+        "at": "2026-10-09T19:23",
+        "event": "Alert ALR-0128 fired on payment-adapter",
+        "ref": "ALR-0128"
+      }
+    ],
+    "summary": "The PayNimbus payment gateway experienced an incident from 18:56 to 20:03, overlapping the alert time at 19:23. This external provider outage caused the payment-adapter service to degrade and error rate to spike above threshold."
+  }
+}

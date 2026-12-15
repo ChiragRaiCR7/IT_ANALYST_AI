@@ -1,0 +1,53 @@
+{
+  "case_id": "UC3-S05",
+  "run_id": "157f0eb760514ff0ae26e50fdfb91216",
+  "alert_id": "ALR-0121",
+  "alert": {
+    "alert_id": "ALR-0121",
+    "fired_at": "2026-10-07T19:15",
+    "service": "order-service",
+    "metric": "error_rate_pct",
+    "value": 12.76,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": false,
+    "provider_incidents": [],
+    "changes": [],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [],
+  "route": [
+    "decide"
+  ],
+  "findings": [],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-S05",
+    "decision": "escalate",
+    "reason_code": "INSUFFICIENT_EVIDENCE",
+    "amount": null,
+    "citations": [
+      "ALR-0121",
+      "runbooks/order-service",
+      "IP2"
+    ],
+    "needs_human": false,
+    "trace_id": "157f0eb760514ff0ae26e50fdfb91216",
+    "root_cause_service": null,
+    "root_cause_ref": null,
+    "fix_target": null,
+    "timeline": [
+      {
+        "at": "2026-10-07T19:15",
+        "event": "Alert ALR-0121 fired on order-service",
+        "ref": "ALR-0121"
+      }
+    ],
+    "summary": "",
+    "next_step": "Ask the service team to restore monitoring for order-service: most of the hour before the alert has no metrics."
+  },
+  "model_calls": []
+}

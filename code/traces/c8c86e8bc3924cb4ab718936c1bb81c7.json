@@ -1,0 +1,107 @@
+{
+  "case_id": "UC3-T07",
+  "run_id": "c8c86e8bc3924cb4ab718936c1bb81c7",
+  "alert_id": "ALR-0122",
+  "alert": {
+    "alert_id": "ALR-0122",
+    "fired_at": "2026-10-08T12:48",
+    "service": "order-service",
+    "metric": "error_rate_pct",
+    "value": 9.69,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [],
+    "changes": [
+      "DEP-3018",
+      "CHG-7014"
+    ],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [
+    "change"
+  ],
+  "route": [
+    "change"
+  ],
+  "findings": [
+    {
+      "agent": "change",
+      "candidates": [
+        {
+          "reason_code": "CONFIG_CHANGE",
+          "service": "order-service",
+          "ref": "CHG-7014",
+          "at": "2026-10-08T12:38",
+          "onset": "2026-10-08T12:41"
+        }
+      ],
+      "facts": {
+        "changes": [
+          {
+            "id": "DEP-3018",
+            "type": "deployment",
+            "service": "order-service",
+            "at": "2026-10-08T12:08",
+            "summary": "v4.39.6: Improve logging around retries",
+            "problem_started": "2026-10-08T12:41",
+            "minutes_until_problem": 33,
+            "supported": false,
+            "change_note": null
+          },
+          {
+            "id": "CHG-7014",
+            "type": "config_change",
+            "service": "order-service",
+            "at": "2026-10-08T12:38",
+            "summary": "db.pool_size 50 -> 5",
+            "problem_started": "2026-10-08T12:41",
+            "minutes_until_problem": 3,
+            "supported": true,
+            "change_note": null
+          }
+        ]
+      },
+      "summary": "The only supported change is CHG-7014, which reduced the database pool size from 50 to 5. This change occurred just 3 minutes before the error rate spiked, making it the most plausible cause. The deployment DEP-3018 is marked unsupported and happened 33 minutes before the problem, so it is unlikely to be the trigger."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-T07",
+    "decision": "revert_config",
+    "reason_code": "CONFIG_CHANGE",
+    "amount": null,
+    "citations": [
+      "ALR-0122",
+      "CHG-7014",
+      "runbooks/order-service",
+      "IP5"
+    ],
+    "needs_human": true,
+    "trace_id": "c8c86e8bc3924cb4ab718936c1bb81c7",
+    "root_cause_service": "order-service",
+    "root_cause_ref": "CHG-7014",
+    "fix_target": "CHG-7014",
+    "timeline": [
+      {
+        "at": "2026-10-08T12:38",
+        "event": "CONFIG_CHANGE on order-service",
+        "ref": "CHG-7014"
+      },
+      {
+        "at": "2026-10-08T12:41",
+        "event": "Errors or latency went abnormal on order-service",
+        "ref": "order-service"
+      },
+      {
+        "at": "2026-10-08T12:48",
+        "event": "Alert ALR-0122 fired on order-service",
+        "ref": "ALR-0122"
+      }
+    ],
+    "summary": "The recent configuration change CHG-7014 reduced the database connection pool from 50 to 5. This change was applied at 12:38 and the error rate spiked at 12:48, matching the onset window. It is therefore the most plausible trigger for the P1 error rate alert."
+  }
+}

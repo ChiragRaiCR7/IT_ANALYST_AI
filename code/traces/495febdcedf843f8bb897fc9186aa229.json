@@ -1,0 +1,74 @@
+{
+  "case_id": "UC3-T10",
+  "run_id": "495febdcedf843f8bb897fc9186aa229",
+  "alert_id": "ALR-0129",
+  "alert": {
+    "alert_id": "ALR-0129",
+    "fired_at": "2026-10-10T15:02",
+    "service": "search-service",
+    "metric": "error_rate_pct",
+    "value": 10.11,
+    "threshold": 5.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [],
+    "changes": [
+      "DEP-3028"
+    ],
+    "memory_leak": [],
+    "load_saturation": false
+  },
+  "requested": [],
+  "route": [
+    "change"
+  ],
+  "findings": [
+    {
+      "agent": "change",
+      "candidates": [],
+      "facts": {
+        "changes": [
+          {
+            "id": "DEP-3028",
+            "type": "deployment",
+            "service": "search-service",
+            "at": "2026-10-10T14:07",
+            "summary": "v9.17.7: Tune connection pool size",
+            "problem_started": "2026-10-10T14:42",
+            "minutes_until_problem": 35,
+            "supported": false,
+            "change_note": null
+          }
+        ]
+      },
+      "summary": "No supported change was deployed before the alert; the only change listed (DEP-3028) is marked unsupported, so it cannot be the cause. The alert likely resulted from an external factor or an issue not captured in the provided changes."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-T10",
+    "decision": "escalate",
+    "reason_code": "INSUFFICIENT_EVIDENCE",
+    "amount": null,
+    "citations": [
+      "ALR-0129",
+      "runbooks/search-service",
+      "IP9"
+    ],
+    "needs_human": false,
+    "trace_id": "495febdcedf843f8bb897fc9186aa229",
+    "root_cause_service": null,
+    "root_cause_ref": null,
+    "fix_target": null,
+    "timeline": [
+      {
+        "at": "2026-10-10T15:02",
+        "event": "Alert ALR-0129 fired on search-service",
+        "ref": "ALR-0129"
+      }
+    ],
+    "summary": "No eligible causes were identified; the alert cannot be attributed to a known change or known issue."
+  }
+}

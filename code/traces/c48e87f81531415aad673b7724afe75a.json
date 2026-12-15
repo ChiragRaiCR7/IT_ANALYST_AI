@@ -1,0 +1,117 @@
+{
+  "case_id": "UC3-S03",
+  "run_id": "c48e87f81531415aad673b7724afe75a",
+  "alert_id": "ALR-0144",
+  "alert": {
+    "alert_id": "ALR-0144",
+    "fired_at": "2026-10-14T06:45",
+    "service": "search-service",
+    "metric": "cpu_pct",
+    "value": 92.5,
+    "threshold": 90.0,
+    "severity": "P1"
+  },
+  "triage": {
+    "enough_data": true,
+    "provider_incidents": [],
+    "changes": [],
+    "memory_leak": [],
+    "load_saturation": true
+  },
+  "requested": [
+    "capacity"
+  ],
+  "route": [
+    "capacity"
+  ],
+  "findings": [
+    {
+      "agent": "capacity",
+      "candidates": [
+        {
+          "reason_code": "LOAD_SATURATION",
+          "service": "search-service",
+          "ref": null,
+          "at": null,
+          "onset": null
+        }
+      ],
+      "facts": {
+        "readings": [
+          {
+            "service": "search-service",
+            "minutes_in_last_hour": 60,
+            "enough_data": true,
+            "onset": null,
+            "memory_leak": false,
+            "load_saturation": true,
+            "now": {
+              "error_rate_pct": 1.4,
+              "p95_latency_ms": 118.4,
+              "cpu_pct": 95.8,
+              "mem_pct": 43.1,
+              "rps": 500
+            },
+            "normal_p95_ms": 99.0,
+            "traffic_ratio": 1.7,
+            "memory_half_hour_means": [
+              43.3,
+              42.6,
+              41.9,
+              42.5
+            ]
+          },
+          {
+            "service": "inventory-service",
+            "minutes_in_last_hour": 60,
+            "enough_data": true,
+            "onset": null,
+            "memory_leak": false,
+            "load_saturation": false,
+            "now": {
+              "error_rate_pct": 0.4,
+              "p95_latency_ms": 59,
+              "cpu_pct": 36.6,
+              "mem_pct": 46.2,
+              "rps": 309.8
+            },
+            "normal_p95_ms": 63.0,
+            "traffic_ratio": 0.78,
+            "memory_half_hour_means": [
+              45.3,
+              45.1,
+              45.4,
+              45.4
+            ]
+          }
+        ]
+      },
+      "summary": "The search-service is experiencing CPU saturation (95.8% CPU, 92.5% alert) with traffic 1.7× normal, indicating load saturation rather than a memory leak. Inventory-service shows normal metrics, so the issue is isolated to search-service. No evidence of a memory leak is present."
+    }
+  ],
+  "errors": [],
+  "result": {
+    "case_id": "UC3-S03",
+    "decision": "scale_up",
+    "reason_code": "LOAD_SATURATION",
+    "amount": null,
+    "citations": [
+      "ALR-0144",
+      "runbooks/search-service",
+      "IP8"
+    ],
+    "needs_human": false,
+    "trace_id": "c48e87f81531415aad673b7724afe75a",
+    "root_cause_service": "search-service",
+    "root_cause_ref": null,
+    "fix_target": "search-service",
+    "timeline": [
+      {
+        "at": "2026-10-14T06:45",
+        "event": "Alert ALR-0144 fired on search-service",
+        "ref": "ALR-0144"
+      }
+    ],
+    "summary": "Capacity analysis shows the search-service CPU at 95.8% with traffic 1.7× normal, indicating load saturation rather than a memory leak. The issue is isolated to this service, matching the eligible LOAD_SATURATION cause."
+  }
+}
