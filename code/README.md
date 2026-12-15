@@ -28,6 +28,21 @@ python -m app serve                             # the live dashboard, at http://
 python -m pytest                                # 136 offline tests, no API calls
 ```
 
+`run-case <file> --out <file>` and `eval-cases <folder>` are aliases for the same two commands. `approve` and
+`--auto-approve` belong to Parts B and C: Part A has no approval step, so the decision is final when it is made.
+
+Each run writes:
+
+| Output | Where | Content |
+| --- | --- | --- |
+| Result | the `--out` file | Matches `schema/result.schema.json`, plus `root_cause_service`, `root_cause_ref`, `fix_target`, `timeline`, a `summary` and the `next_step` the policy asks for |
+| Mock system | `mock_system/` at the repository root | A ticket in `itsm_incidents.jsonl` and the action in `ops_actions.jsonl`. Running a case again replaces its records |
+| Trace | `code/traces/<trace_id>.json` | The whole graph state: triage, route, each specialist's findings, every model call with its input and reply, errors, result |
+| Log | `code/logs/app.log` | One line per task event and model call. Not committed |
+
+An action that needs approval (rollback, config revert, restart) is recorded as `pending_approval`; scale-ups and
+escalations as `recorded`. Records are written once the decision is final.
+
 ## Dashboard
 
 Run `python -m app serve` (add `--port 8080` if 8000 is taken), open the address it prints, choose an alert case and select
@@ -44,21 +59,6 @@ How it works: [app/events.py](app/events.py) wraps each step and reports when it
 [app/server.py](app/server.py) (Python standard library, no new package) keeps that state and streams it to the page in
 [app/web/](app/web/) as server-sent events. The page never works out a step's state itself. The server listens on 127.0.0.1
 only and has no login.
-
-`run-case <file> --out <file>` and `eval-cases <folder>` are aliases for the same two commands. `approve` and
-`--auto-approve` belong to Parts B and C: Part A has no approval step, so the decision is final when it is made.
-
-Each run writes:
-
-| Output | Where | Content |
-| --- | --- | --- |
-| Result | the `--out` file | Matches `schema/result.schema.json`, plus `root_cause_service`, `root_cause_ref`, `fix_target`, `timeline`, a `summary` and the `next_step` the policy asks for |
-| Mock system | `mock_system/` at the repository root | A ticket in `itsm_incidents.jsonl` and the action in `ops_actions.jsonl`. Running a case again replaces its records |
-| Trace | `code/traces/<trace_id>.json` | The whole graph state: triage, route, each specialist's findings, every model call with its input and reply, errors, result |
-| Log | `code/logs/app.log` | One line per task event and model call. Not committed |
-
-An action that needs approval (rollback, config revert, restart) is recorded as `pending_approval`; scale-ups and
-escalations as `recorded`. Records are written once the decision is final.
 
 ## Design
 

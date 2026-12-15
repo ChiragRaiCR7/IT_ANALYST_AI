@@ -7,8 +7,8 @@ Run on 2026-12-15 on Windows 10 with Python 3.12.13. What each result means for 
 
 | Check | Result |
 | --- | --- |
-| Unit, integration and server tests (`python -m pytest`) | 128 passed (78 before this work) |
-| Same tests in a new environment made from `requirements.txt` | 128 passed |
+| Unit, integration and server tests (`python -m pytest`) | 136 passed (78 before this work) |
+| Same tests in a new environment made from `requirements.txt` | 136 passed |
 | Installed packages against the pinned versions | All match |
 | Python compile check, JavaScript syntax check | Clean |
 | Static analysis | Pyflakes and Bandit: no findings (Ruff could not be installed here) |

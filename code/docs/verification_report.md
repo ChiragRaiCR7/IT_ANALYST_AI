@@ -27,7 +27,7 @@ Status: PASS, PARTIAL, FAIL, NOT TESTED, or NOT BUILT (optional for Part A).
 | `eval --cases` prints the score | Run live on both folders | PASS |
 | `--auto-approve` is accepted | `eval` uses it; Part A has no approval step, so it changes nothing | PASS |
 | `approve <run_id>` | Parts B and C. Prints that Part A has no approval step | NOT BUILT |
-| Result matches `schema/result.schema.json` | All 15 result files validated | PASS |
+| Result matches `schema/result.schema.json` | All 15 result files validated; every result is also checked against it before anything is saved | PASS |
 | Ticket in `itsm_incidents.jsonl`, action in `ops_actions.jsonl` | 15 of each; running a case again replaces its record | PASS |
 | Bad input gives a clear error | Unknown alert and broken JSON did. **A file holding a list crashed with a traceback; fixed** | PASS |
 

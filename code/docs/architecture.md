@@ -20,7 +20,7 @@ flowchart TD
     end
 
     D --> POL["policy.py: IP2-IP11 as code<br/>decision, reason code, approval, citations"]
-    POL --> OUT["result.json (schema/result.schema.json)"]
+    POL --> OUT["result.json<br/>checked against schema/result.schema.json<br/>before anything is saved"]
     RUN --> MOCK["mock_system/<br/>itsm_incidents.jsonl, ops_actions.jsonl"]
     RUN --> TR["traces/&lt;trace_id&gt;.json<br/>includes every model call"]
     RUN --> LOG["logs/app.log"]
