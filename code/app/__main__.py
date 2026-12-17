@@ -4,7 +4,6 @@
     python -m app run --case <case.json> --out <result.json> --auto-approve
     python -m app approve <run_id> --action approve|reject|change
     python -m app eval --cases tests/cases
-    python -m app serve                       the live dashboard, at http://127.0.0.1:8000
 
 Aliases for the same two commands:
 
@@ -92,11 +91,6 @@ def cmd_approve(args) -> None:
     approve(args.run_id, args.action)
 
 
-def cmd_serve(args) -> None:
-    from app import server      # only this command needs it
-    server.serve(args.port)
-
-
 def start_logging() -> None:
     """Every task event, model call and HTTP request to Groq goes to logs/app.log. No keys or document text."""
     runner.LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -136,10 +130,6 @@ def main() -> None:
     p.add_argument("run_id")
     p.add_argument("--action", required=True, choices=["approve", "reject", "change"])
     p.set_defaults(func=cmd_approve)
-
-    p = sub.add_parser("serve", help="open the live dashboard on this computer")
-    p.add_argument("--port", type=int, default=8000)
-    p.set_defaults(func=cmd_serve)
 
     args = parser.parse_args()
     try:

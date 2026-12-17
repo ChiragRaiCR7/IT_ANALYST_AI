@@ -2,7 +2,7 @@
 
 Takes one alert, finds the most likely cause with evidence, proposes one fix from the approved list and opens a ticket in
 the mock IT service desk. Part A (Associate Engineer): one LangGraph orchestrator and three specialist agents on Groq, with
-a live dashboard that shows each run as it happens.
+a Streamlit screen that shows each run as it happens.
 
 ## Set up and run
 
@@ -24,8 +24,8 @@ for example `DATA_DIR=..`.
 python -m app run --case ../samples/UC3-S01.json --out out/UC3-S01.json
 python -m app eval --cases tests/cases          # scores tests/cases, writes tests/score.json
 python -m app eval --cases ../samples
-python -m app serve                             # the live dashboard, at http://127.0.0.1:8000
-python -m pytest                                # 144 offline tests, no API calls
+python -m streamlit run streamlit_app.py        # the Streamlit screen, at http://127.0.0.1:8501
+python -m pytest                                # 152 offline tests, no API calls
 ```
 
 `run-case <file> --out <file>` and `eval-cases <folder>` are aliases for the same two commands. `approve` and
@@ -43,22 +43,24 @@ Each run writes:
 An action that needs approval (rollback, config revert, restart) is recorded as `pending_approval`; scale-ups and
 escalations as `recorded`. Records are written once the decision is final.
 
-## Dashboard
+## Streamlit screen
 
-Run `python -m app serve` (add `--port 8080` if 8000 is taken), open the address it prints, choose an alert case and select
-**Start workflow**. It runs the same code as `python -m app run` and writes the same files, so a run uses your Groq quota.
+Run `python -m streamlit run streamlit_app.py` from the `code/` folder, open an alert case and select **Run**. It runs the same
+code as `python -m app run` and writes the same files, so a run uses your Groq quota.
 
-- The diagram is drawn from the compiled LangGraph, so it always matches the code. Grey is pending, blue running, green
-  completed, red failed, and dashed grey skipped. Select a step to see what it does.
-- **Activity** gets one line when a step completes. Errors, and answers the model could not give, are shown separately.
-- **Reset workflow** clears the page only. Results, tickets, traces and logs stay.
-- **View execution logs** shows the end of `logs/app.log`.
-- One run at a time: a second start is refused until the first ends.
+- **Graph:** drawn from the compiled LangGraph, with the run's state on each node: running, done, failed or skipped, and how
+  long it took. Dashed edges are the conditional routes; the label is the route `route_specialists` chose.
+- **Run logs:** the lines the run writes, as it writes them: every step, model call and request to Groq. The run ID is the
+  `trace_id` of the result.
+- **Decision:** the proposed fix, the cause, the citations and whether it needs approval, when the run ends.
+- **Back** returns to the list of cases. **Refresh** reads the cases and the run again. **Configuration** shows the models and
+  paths in use, and whether the key is set (never the key). **Export JSON** downloads the result.
+- One run at a time. A run continues if you leave or reload the page.
 
-How it works: [app/events.py](app/events.py) wraps each step and reports when it starts, completes, fails or is skipped.
-[app/server.py](app/server.py) (Python standard library, no new package) keeps that state and streams it to the page in
-[app/web/](app/web/) as server-sent events. The page never works out a step's state itself. The server listens on 127.0.0.1
-only and has no login.
+How it works: [streamlit_app.py](streamlit_app.py) starts the run in a thread through [app/runs.py](app/runs.py) and reads its
+state every half second until it ends. [app/screen/view.py](app/screen/view.py) works out what to draw; the graph and the log are
+two small Streamlit components in [app/screen/](app/screen/). [.streamlit/config.toml](.streamlit/config.toml) keeps the screen on
+127.0.0.1 and turns off usage statistics.
 
 ## Design
 
@@ -145,7 +147,7 @@ to four model calls. No other provider or local model is used.
   run with one line naming the wrong fields, and no ticket, action, trace or result file is written.
 - **Wrong model answer:** every answer is checked: valid JSON, only specialists and causes that exist, a summary, and no
   alert, deployment or change that is not in the evidence. A wrong one is sent back once with the reason.
-- **Still wrong, or the model cannot be reached:** recorded in the state (`errors`), warned on stderr and on the dashboard,
+- **Still wrong, or the model cannot be reached:** recorded in the state (`errors`), warned on stderr and on the screen,
   and the policy still answers using the evidence the tools found; only the summary text is lost.
 - **Missing or short metrics:** escalate with `INSUFFICIENT_EVIDENCE` (IP2), without calling a model.
 - **No supported cause:** escalate with `INSUFFICIENT_EVIDENCE` (IP9). A recent change is never chosen just for being recent.
@@ -159,10 +161,11 @@ to four model calls. No other provider or local model is used.
 
 ## Tests and score
 
-`python -m pytest` runs 144 tests offline with a fake model: the tools on a small synthetic pack and on the real pack, the
+`python -m pytest` runs 152 tests offline with a fake model: the tools on a small synthetic pack and on the real pack, the
 metric rules at their boundaries, the IP5 and IP6 timing rules at 0, 15 and 16 minutes and for a dependency that fails
 before, with and after the alerting service, routing, the tie-break, the graph on all five samples, the Groq wrapper's
-error handling, the answer checks and retry, the CLI, scoring, the mock-system writes, and the dashboard's server and events.
+error handling, the answer checks and retry, the CLI, scoring, the mock-system writes, the task events, background runs, and the
+Streamlit screen.
 
 What was verified, how, and what is left: [docs/verification_report.md](docs/verification_report.md) and
 [docs/testing_report.md](docs/testing_report.md).

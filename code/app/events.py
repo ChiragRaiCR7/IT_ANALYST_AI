@@ -1,4 +1,4 @@
-"""Task events, emitted by the code that does the work. The log and the dashboard both read them; nothing else makes them up."""
+"""Task events, emitted by the code that does the work. The log and the screen both read them; nothing else makes them up."""
 import logging
 import re
 from collections.abc import Callable

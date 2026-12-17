@@ -1,0 +1,21 @@
+<div class="panel">
+  <div class="bar">
+    <ul aria-label="Node types">
+      <li style="--dot:var(--start)">Start</li><li style="--dot:var(--end)">End</li>
+      <li style="--dot:var(--conditional)">Conditional</li><li style="--dot:var(--node)">Node</li>
+    </ul>
+    <ul aria-label="Run states">
+      <li style="--dot:var(--running)">Running</li><li style="--dot:var(--completed)">Done</li>
+      <li style="--dot:var(--failed)">Failed</li><li style="--dot:var(--skipped)">Skipped</li>
+    </ul>
+    <p><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 4-5 4-11 7" style="stroke:currentColor;stroke-width:2"/></svg>Dashed animated edges are conditional routes</p>
+  </div>
+  <div class="canvas">
+    <div class="world"></div>
+    <div class="zoom">
+      <button type="button" data-zoom="in" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" style="stroke:currentColor"/></svg></button>
+      <button type="button" data-zoom="out" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 7h12" style="stroke:currentColor"/></svg></button>
+      <button type="button" data-zoom="fit" aria-label="Fit the graph"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 4V1h3M10 1h3v3M13 10v3h-3M4 13H1v-3" style="stroke:currentColor"/></svg></button>
+    </div>
+  </div>
+</div>

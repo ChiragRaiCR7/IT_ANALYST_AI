@@ -54,8 +54,10 @@ def read_case(case) -> tuple[str, str]:
     return case["case_id"], alert_id
 
 
-def run_case(case: dict, auto_approve: bool = False, out: Path | None = None, on_event: OnEvent = None) -> dict:
+def run_case(case: dict, auto_approve: bool = False, out: Path | None = None, on_event: OnEvent = None,
+             run_id: str | None = None) -> dict:
     """Run one case, save its records and, if out is given, the result file. on_event receives each task event.
+    run_id becomes the result's trace_id; a new one is made if it is not given.
 
     Part A has no approval step, so auto_approve changes nothing.
     """
@@ -63,7 +65,7 @@ def run_case(case: dict, auto_approve: bool = False, out: Path | None = None, on
         case_id, alert_id = read_case(case)
         tools, llm = OpsTools(data_dir()), make_llm()
         report["message"] = f"{case_id} accepted: investigate alert {alert_id}."
-    final = diagnose(case_id, alert_id, tools, llm, on_event)
+    final = diagnose(case_id, alert_id, tools, llm, on_event, run_id)
     with task("save", on_event) as report:
         result = final["result"]
         validate_result(result)       # checked before anything is written

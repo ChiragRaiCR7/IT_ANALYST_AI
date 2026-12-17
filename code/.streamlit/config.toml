@@ -1,0 +1,20 @@
+# Settings for the Streamlit screen. Streamlit reads this file when it is started from the code/ folder.
+[server]
+address = "127.0.0.1"        # this computer only: the screen has no login
+showEmailPrompt = false
+fileWatcherType = "none"     # a file change must not restart the screen in the middle of a run
+
+[browser]
+gatherUsageStats = false     # nothing but the model calls leaves this computer
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2860c4"
+backgroundColor = "#f7f9fc"
+secondaryBackgroundColor = "#edf2f8"
+textColor = "#1c2b41"
+borderColor = "#d9e0ea"
+baseRadius = "8px"

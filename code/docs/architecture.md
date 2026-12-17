@@ -3,9 +3,9 @@
 ```mermaid
 flowchart TD
     CLI["python -m app run | run-case | eval | eval-cases"] --> RUN["runner.run_case"]
-    WEB["dashboard in the browser<br/>app/web"] <-->|"start, reset, live events, logs"| SRV["python -m app serve<br/>server.py"]
-    SRV --> RUN
-    RUN -.->|"task events (events.py)"| SRV
+    ST["Streamlit screen<br/>streamlit_app.py, app/screen"] <-->|"start, live state, run log"| RS["runs.py<br/>starts runs, keeps their state"]
+    RS --> RUN
+    RUN -.->|"task events (events.py)"| RS
     RUN --> G
 
     subgraph G["LangGraph StateGraph: state is a TypedDict held in RAM"]

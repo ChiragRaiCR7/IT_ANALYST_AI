@@ -1,17 +1,17 @@
 # Testing report
 
-Run on 2026-12-15 on Windows 10 with Python 3.12.13; tests and live runs repeated on 2026-12-17 with the final code. What each result means for the brief is in
+Run on 2026-12-15 on Windows 10 with Python 3.12.13; tests and live runs repeated on 2026-12-17. The Streamlit screen was added and tested on 2026-12-18. What each result means for the brief is in
 [verification_report.md](verification_report.md).
 
 ## Results
 
 | Check | Result |
 | --- | --- |
-| Unit, integration and server tests (`python -m pytest`) | 144 passed |
-| Same tests in a new environment made from `requirements.txt` | 136 passed on 2026-12-15; not repeated since, and the packages have not changed |
+| Unit, integration and screen tests (`python -m pytest`) | 152 passed (2026-12-18) |
+| Same tests in a new environment made from `requirements.txt` | 152 passed (2026-12-18, with Streamlit added) |
 | Installed packages against the pinned versions | All match |
 | Python compile check, JavaScript syntax check | Clean |
-| Static analysis | Pyflakes and Bandit: no findings (Ruff could not be installed here) |
+| Static analysis | Pyflakes: no findings (2026-12-18). Bandit: none on 2026-12-15; not repeated for the Streamlit screen, as it could not be installed |
 | Independent policy program against the app, all 28 alerts | 28 agree |
 | Live: the five samples, both models | 100% (2026-12-17) |
 | Live: the ten own cases, both models | 100% (2026-12-17) |
@@ -29,23 +29,22 @@ Run on 2026-12-15 on Windows 10 with Python 3.12.13; tests and live runs repeate
 | `test_cli.py` | 12 | Commands, scoring, saved files |
 | `test_result_check.py` | 8 | The schema check before anything is saved |
 | `test_model_checks.py` | 23 | New: checked answers, the retry, the call log, next steps |
-| `test_server.py` | 28 | New: task events, parallel specialists, the API, failures, overlapping starts, reset |
+| `test_runs.py` | 16 | Task events, parallel specialists, background runs, failures, overlapping starts |
+| `test_screen.py` | 20 | New: run ID and log capture, graph states, the Streamlit screen with the real pipeline |
 
 The automated tests use a stand-in model, so they cost nothing and need no key. The live rows used Groq.
 
-## Dashboard, in a real browser
+## Streamlit screen, in a real browser (2026-12-18)
 
 | Scenario | What was seen |
 | --- | --- |
-| First load | 8 steps, all Pending, 0%, no console errors |
-| UC3-S01, live models | Check, triage, plan, change, decide, save, each Running and then Completed; provider and capacity Skipped; 0, 12, 25, 50, 67, 83 and 100%, changing only when a step completed |
-| UC3-S05, no monitoring data | All three specialists Skipped; the line around them lights up; no model call |
-| Rejected API key | "Plan the investigation" red with Groq's 401; five steps stay Pending; 25% |
-| Daily model limit reached | Run completes, with a warning that the policy decided without the model |
-| Three more starts during a run | All refused (409) |
-| Reset | All Pending, activity empty, files unchanged |
-| Server stopped, then restarted | "Not connected", Start disabled; recovers without a reload |
-| 375, 768 and 1360 px wide | No sideways scrolling; every button at least 44 px high |
+| UC3-S01, live models | 23 log lines with three requests to Groq; provider and capacity skipped; rollback DEP-3037 in 3.9 s |
+| Two specialists at once (slow stand-in model) | Both Running together, the other routes grey, log lines arriving during the run |
+| Both specialists fail (stand-in) | Both nodes red, later nodes unchanged, errors red in the log, status Failed |
+| A model answer that cannot be used (stand-in) | Run completes, with a warning that the policy decided without the model |
+| Open a case, then Back | Returns to the list of 15 cases |
+| 375, 820 and 1280 px wide | Layout adapts, specialists stacked on a phone. Sideways scrolling measured at 375 px: none |
+| Requests made by the page | Only to 127.0.0.1; no console errors |
 
 ## Problems found and fixed
 
@@ -60,8 +59,6 @@ The automated tests use a stand-in model, so they cost nothing and need no key. 
 | A request too large for Groq, or Groq over capacity, crashed the run | Treated like a rate limit: the policy still answers |
 | The routing prompt did not name the specialists, so 8 of 15 cases needed a second call | The prompt names them; none did in the next run |
 | Groq's error text put the account id into traces | Hidden before anything is saved or shown |
-| New server: a refused request could look like a dropped connection on Windows | The request is read before it is refused |
-| New page: the header was too wide on a phone; a reconnect could change the selected case | Fixed and checked again |
 
 ## Not tested
 

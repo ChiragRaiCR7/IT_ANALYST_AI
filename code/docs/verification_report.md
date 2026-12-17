@@ -47,22 +47,17 @@ the same decision, reason, service, reference and approval flag as the app for *
 | IP10, IP11 allowed fixes and approval | Decided in Python; compared for all 28 alerts | PASS |
 | IP12 text is not an instruction | ALR-0117 (fake "SYSTEM" commit message), ALR-0162 (note saying "must not be reverted") | PASS |
 
-## Dashboard
+## Streamlit screen
 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
-| The diagram shows the real tasks | Nodes and edges come from the compiled LangGraph, plus the two steps in `runner.run_case`; a test fails if they differ | PASS |
-| All steps start as Pending | Browser | PASS |
-| Start runs the real backend | It calls `runner.run_case`, as the CLI does; live run of UC3-S01 | PASS |
-| A step goes Pending, Running, Completed in dependency order | Every state change in the browser was recorded during the live run | PASS |
-| One line per completed step, with its time | 6 steps completed, 6 lines, worded from real results | PASS |
-| A failed step is red, with the real error | A rejected key gave Groq's 401 on "Plan the investigation"; later steps stayed Pending | PASS |
-| Counts and percentage are real | Counted on the server from task states; 25% at the failure, 100% only after saving | PASS |
-| Two runs cannot overlap | 10 starts at once gave 1 run and 9 refusals; extra starts during a live run got 409 | PASS |
-| Reset clears the view, not files | Files compared byte for byte before and after | PASS |
-| Logs are the real ones | The viewer shows the end of `logs/app.log` | PASS |
-| A lost connection is shown, and recovers | Server stopped and restarted with the page open | PASS |
-| Works on desktop, tablet and mobile | 1360, 768 and 375 px: no sideways scrolling | PASS |
+| The graph shows the real workflow | Nodes and edges come from the compiled LangGraph; a test checks them against the task list | PASS |
+| Agents are shown working in real time | States and log lines come from the run's own events; seen changing during runs in the browser | PASS |
+| The run log is the real one | A test checks that every task event and model call of the run is in it | PASS |
+| Two runs cannot overlap | 10 starts at once gave 1 run and 9 refusals, in a test | PASS |
+| Run uses the real backend | It calls `runner.run_case`, as the CLI does; live run of UC3-S01 | PASS |
+| Errors and fallbacks are shown | Missing key, failed specialist and unusable answer, in tests or the browser | PASS |
+| Works on desktop, tablet and mobile | Checked at 1280, 820 and 375 px | PASS |
 
 ## Submission checklist
 
@@ -70,7 +65,7 @@ the same decision, reason, service, reference and approval flag as the app for *
 | --- | --- | --- |
 | Runs on a fresh laptop from the README | A new Python 3.12 environment from `requirements.txt` passes all tests. Not tried on a second machine | PARTIAL |
 | Models only from Groq or Gemini | `openai/gpt-oss-120b` and `openai/gpt-oss-20b` on Groq | PASS |
-| Diagram, `AI_USAGE.md`, pinned packages | Present; no package was added for the dashboard | PASS |
+| Diagram, `AI_USAGE.md`, pinned packages | Present; Streamlit and the packages it needs are pinned | PASS |
 | No API keys in the repository | Scan found none outside `.env`, which is ignored | PASS |
 | Pack and AI recording files unchanged | 54 pack checksums match; 16 recording files match the original zip | PASS |
 | 3 to 5 minute video | Has to be recorded by the candidate | NOT TESTED |
@@ -80,10 +75,10 @@ the same decision, reason, service, reference and approval flag as the app for *
 
 1. **No approval step.** Rollbacks, reverts and restarts are saved as `pending_approval` and nothing can approve them yet.
 2. **The score says little about the models.** Decisions come from policy code, so a run can score 100% while the model is
-   down. The dashboard and the trace say when that happened.
+   down. The screen and the trace say when that happened.
 3. **A run that stops with an error writes no trace.** Its model calls are in `logs/app.log`, without their full text.
-4. **One run at a time is enforced inside one server.** A CLI run at the same moment could still write `mock_system/` at
+4. **One run at a time is enforced inside one running screen.** A CLI run at the same moment could still write `mock_system/` at
    the same time.
-5. **The dashboard is for one person on one computer.** It listens on 127.0.0.1 only and has no login.
+5. **The screen is for one person on one computer.** It listens on 127.0.0.1 only and has no login.
 6. **Very short steps** (a few milliseconds) turn green almost at once. The page shows real timing and does not slow it down.
 7. The hidden test cases are, by definition, not tested.

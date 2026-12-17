@@ -185,15 +185,19 @@ def build_graph(tools, llm, on_event: OnEvent = None):
 
 
 def workflow_edges() -> list[dict]:
-    """The edges of the compiled graph, with the two steps runner.run_case adds around it. The dashboard draws these."""
+    """The edges of the compiled graph, with the two steps runner.run_case adds around it. The screen draws these."""
     ends = {START: "intake", END: "save"}
     return [{"from": ends.get(e.source, e.source), "to": ends.get(e.target, e.target), "conditional": e.conditional}
             for e in build_graph(None, None).get_graph().edges]
 
 
-def diagnose(case_id: str, alert_id: str, tools, llm, on_event: OnEvent = None) -> dict:
+def new_run_id() -> str:
+    return uuid.uuid4().hex
+
+
+def diagnose(case_id: str, alert_id: str, tools, llm, on_event: OnEvent = None, run_id: str | None = None) -> dict:
     """Run one alert through the graph and return the final state (its 'result' is the decision)."""
-    start = {"case_id": case_id, "alert_id": alert_id, "run_id": uuid.uuid4().hex, "findings": [], "errors": []}
+    start = {"case_id": case_id, "alert_id": alert_id, "run_id": run_id or new_run_id(), "findings": [], "errors": []}
     calls = CallLog(llm)
     final = build_graph(tools, calls, on_event).invoke(start)
     return {**final, "model_calls": calls.calls}

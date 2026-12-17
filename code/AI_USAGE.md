@@ -43,6 +43,17 @@ I gave Claude Code (Claude Opus 5.5) an outside review of the project. It checke
 - Named the specialists in the routing prompt, which stopped a wasted second call in 8 of the 15 cases.
 - Left out suggestions that did not fit Part A, such as running without an API key.
 
+## Fourth session: the Streamlit screen (2026-12-18)
+
+I gave Claude Code (Claude Opus 5.5) screenshots of a workflow portal and asked for a Streamlit screen with the same kind of graph,
+run logs and buttons. It:
+
+- Reused the existing events and run state, and added a run ID from the start of a run, start and finish times, and capture of
+  the run's log lines, tests first.
+- Wrote the graph and log components and the page, and checked them in a browser on desktop, tablet and phone sizes.
+- Removed the second session's HTML dashboard, its server and the `serve` command, at my request. The Streamlit screen replaces it.
+- Added Streamlit to `requirements.txt` without changing any existing pin, and tested a new environment made from it.
+
 ## What I decided or changed myself
 
 - I dropped ChromaDB. The first version used it for memory, but its embedding model needs a download, so I had it replaced
@@ -52,7 +63,8 @@ I gave Claude Code (Claude Opus 5.5) an outside review of the project. It checke
 
 ## What was checked
 
-- `python -m pytest`: 78 offline tests in the first session, 128 after the second, 136 after a third pass, 144 after the third session. The third pass added a
+- `python -m pytest`: 78 offline tests in the first session, 128 after the second, 136 after a third pass, 144 after the third session, 152 after the fourth
+  (the removed dashboard's own tests went with it). The third pass added a
   run-time check of the result against `schema/result.schema.json` (written test first; the logging and the retry of wrong
   model answers were already in place from the second session, and I confirmed them with a live run).
 - Live runs on Groq: the five samples and ten own cases all match their expected answers. The own cases' expected answers
