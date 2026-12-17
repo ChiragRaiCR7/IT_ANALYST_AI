@@ -1,20 +1,21 @@
 # Testing report
 
-Run on 2026-12-15 on Windows 10 with Python 3.12.13. What each result means for the brief is in
+Run on 2026-12-15 on Windows 10 with Python 3.12.13; tests and live runs repeated on 2026-12-17 with the final code. What each result means for the brief is in
 [verification_report.md](verification_report.md).
 
 ## Results
 
 | Check | Result |
 | --- | --- |
-| Unit, integration and server tests (`python -m pytest`) | 136 passed (78 before this work) |
-| Same tests in a new environment made from `requirements.txt` | 136 passed |
+| Unit, integration and server tests (`python -m pytest`) | 144 passed |
+| Same tests in a new environment made from `requirements.txt` | 136 passed on 2026-12-15; not repeated since, and the packages have not changed |
 | Installed packages against the pinned versions | All match |
 | Python compile check, JavaScript syntax check | Clean |
 | Static analysis | Pyflakes and Bandit: no findings (Ruff could not be installed here) |
 | Independent policy program against the app, all 28 alerts | 28 agree |
-| Live: the five samples, both models | 100% |
-| Live: the ten own cases | 100%, but the orchestrator model was over its daily limit (see below) |
+| Live: the five samples, both models | 100% (2026-12-17) |
+| Live: the ten own cases, both models | 100% (2026-12-17) |
+| Traces of those 15 runs | 39 model calls, all logged, none failed or rejected; each ticket and action names its own trace |
 | Result files against the JSON Schema | 15 valid |
 | Pack checksums; AI recording files against the original zip | 54 match; 16 match |
 | Scan for API keys and the Groq account id | None outside `.env` |
@@ -24,9 +25,10 @@ Run on 2026-12-15 on Windows 10 with Python 3.12.13. What each result means for 
 | `test_data_tools.py` | 27 | Tools, metric rules, path safety |
 | `test_graph.py` | 22 | Routing, the samples, model failures |
 | `test_specialists.py` | 13 | Timing rules at their edges, tie-break |
-| `test_llm.py` | 4 | The Groq wrapper's errors |
+| `test_llm.py` | 11 | The Groq wrapper's errors |
 | `test_cli.py` | 12 | Commands, scoring, saved files |
-| `test_model_checks.py` | 22 | New: checked answers, the retry, the call log, next steps |
+| `test_result_check.py` | 8 | The schema check before anything is saved |
+| `test_model_checks.py` | 23 | New: checked answers, the retry, the call log, next steps |
 | `test_server.py` | 28 | New: task events, parallel specialists, the API, failures, overlapping starts, reset |
 
 The automated tests use a stand-in model, so they cost nothing and need no key. The live rows used Groq.
@@ -55,13 +57,13 @@ The automated tests use a stand-in model, so they cost nothing and need no key. 
 | Tickets for missing data were blank; the steps IP2 and IP3 ask for were not written | `next_step`, worded by the policy code |
 | A case file holding a list crashed with a traceback | One-line error |
 | A test overwrote real files in `out/` | The test writes to a temporary folder |
+| A request too large for Groq, or Groq over capacity, crashed the run | Treated like a rate limit: the policy still answers |
+| The routing prompt did not name the specialists, so 8 of 15 cases needed a second call | The prompt names them; none did in the next run |
 | Groq's error text put the account id into traces | Hidden before anything is saved or shown |
 | New server: a refused request could look like a dropped connection on Windows | The request is read before it is refused |
 | New page: the header was too wide on a phone; a reconnect could change the selected case | Fixed and checked again |
 
 ## Not tested
 
-- The ten own cases with the orchestrator model and the final code: the daily limit of 100 requests was reached. An earlier
-  full live run the same day, before these changes, scored 100%.
 - A second computer, macOS, Linux, Firefox or Safari.
 - A screen reader. Labels, focus outlines and live regions are in place, but nobody has listened to them.

@@ -129,3 +129,10 @@ def test_a_ticket_never_has_an_empty_description(tmp_path):
 def test_a_case_that_is_not_an_object_is_a_tool_error_not_a_crash(case):
     with pytest.raises(ToolError, match="case_id"):
         runner.run_case(case)
+
+
+def test_the_routing_prompt_names_every_specialist():
+    """Asked for "names from the list", the model answered with rule codes such as IP4 and needed a second call."""
+    from app.graph import ORCHESTRATOR_PROMPT
+    from app.routing import SPECIALISTS
+    assert all(f'"{name}"' in ORCHESTRATOR_PROMPT["route"] for name in SPECIALISTS)

@@ -23,9 +23,7 @@ import sys
 import traceback
 from pathlib import Path
 
-import groq
-
-from app import runner
+from app import llm, runner
 from app.runner import run_case, score_case
 from app.tools import ToolError
 
@@ -33,8 +31,7 @@ CODE_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = CODE_DIR.parent
 
 # Mistakes in the setup, not in one case: stop instead of scoring every case 0.
-SETUP_ERRORS = (runner.SetupError, groq.AuthenticationError, groq.PermissionDeniedError, groq.NotFoundError,
-                groq.BadRequestError, groq.UnprocessableEntityError)
+SETUP_ERRORS = (runner.SetupError, *llm.SETUP_ERRORS)
 
 
 def load_env_file(path: Path) -> None:

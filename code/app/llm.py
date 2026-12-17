@@ -21,8 +21,9 @@ MAX_REPLY_TOKENS = 2000
 
 MAX_ATTEMPTS = 2   # a wrong answer is sent back once
 
-# The SDK has already retried these (see max_retries), so asking again at once would not help.
-UNAVAILABLE = (groq.APIConnectionError, groq.RateLimitError, groq.InternalServerError)
+# Mistakes in the setup (key, model name, request settings): no case can succeed, so they stop the run.
+SETUP_ERRORS = (groq.AuthenticationError, groq.PermissionDeniedError, groq.NotFoundError, groq.BadRequestError,
+                groq.UnprocessableEntityError)
 RECORD_ID = re.compile(r"\b(ALR|DEP|CHG)[-‐-―](\d+)\b")   # models often write a non-breaking hyphen
 
 Check = Callable[[dict], str | None]   # what is wrong with a reply, or None
@@ -105,8 +106,6 @@ def ask(llm, role: str, system: str, payload: dict, check: Check | None = None) 
             if problem is None:
                 return reply, []
             failure = ValueError(problem)
-        except UNAVAILABLE as error:
-            return {}, [_failure(error, role, payload)]
         except ValueError as error:      # no JSON, not an object, or cut off
             failure = error
         except groq.BadRequestError as error:
@@ -115,6 +114,12 @@ def ask(llm, role: str, system: str, payload: dict, check: Check | None = None) 
             if "json_validate_failed" not in str(getattr(error, "body", "")):
                 raise
             failure = error
+        except SETUP_ERRORS:
+            raise
+        except groq.APIError as error:
+            # Rate limit, no connection, server error, request too large. The SDK has already retried the ones
+            # worth retrying (see max_retries), so asking again at once would not help.
+            return {}, [_failure(error, role, payload)]
         reason = one_line(failure)
         log.warning("answer rejected, task=%s: %s", payload.get("task"), reason)
         request = {**payload, "previous_answer_rejected": reason}

@@ -1,6 +1,6 @@
 # Requirement verification report
 
-Checked on 2026-12-15 against the candidate brief (v4), `USE_CASE.md`, `COMMON.md`, `START_HERE.md` and
+Checked on 2026-12-15, and the live runs repeated on 2026-12-17, against the candidate brief (v4), `USE_CASE.md`, `COMMON.md`, `START_HERE.md` and
 `docs/incident_policy.md`. How each check was run is in [testing_report.md](testing_report.md).
 
 **Scope:** Part A (Associate Engineer), as the project's README states. Parts B and C are bonus for this role.
@@ -14,10 +14,10 @@ Status: PASS, PARTIAL, FAIL, NOT TESTED, or NOT BUILT (optional for Part A).
 | One orchestrator, at least 3 specialists | `orchestrate` and `decide`; `provider`, `change`, `capacity` | Nodes read from the compiled graph | PASS |
 | Different inputs call different specialists | 15 cases take four routes: change (7), capacity (4), provider (2), none (2) | `route` in each trace | PASS |
 | Agents get data only through tools | Only `OpsTools` opens the database (read-only) or a document | Code read; path-escape tests | PASS |
-| Agent answers are checked, and retried if wrong | **Was missing, now built.** A wrong answer goes back once with the reason | Tests, and a live case: in UC3-S03 the model named a specialist that does not exist, was told so, and corrected itself | PASS |
-| Every model call is logged | **Was missing, now built.** Each call with its input, reply or error, model and time is in `model_calls` in the trace; one line per call is in `logs/app.log` | Tests; live traces | PASS (see limit 4) |
+| Agent answers are checked, and retried if wrong | **Was missing, now built.** A wrong answer goes back once with the reason | Tests, and a live case: in UC3-S03 (`traces/earlier_runs/`) the model named a specialist that does not exist, was told so, and corrected itself | PASS |
+| Every model call is logged | **Was missing, now built.** Each call with its input, reply or error, model and time is in `model_calls` in the trace; one line per call is in `logs/app.log` | Tests; live traces | PASS (see limit 3) |
 | A run ends by saving its decision | Result, ticket, action and trace are written | All 15 cases have all four, with matching trace ids | PASS |
-| 10 test cases and a score | 10 cases, 100%; the 5 samples, 100% | `eval` on both folders | PASS (see limit 1) |
+| 10 test cases and a score | 10 cases, 100%; the 5 samples, 100% | `eval` on both folders, live with both models | PASS (see limit 2) |
 
 ## Commands and result format
 
@@ -78,17 +78,12 @@ the same decision, reason, service, reference and approval flag as the app for *
 
 ## Remaining limits
 
-1. **The last live run of the ten own cases did not have the orchestrator model.** The free Groq plan allows 100 requests a
-   day for `gpt-oss-120b`, and testing used them up. Those cases still scored 100%, because the policy code decides without
-   the model. The saved results for nine of them (all but UC3-T09) are from the earlier full live run the same day, so they
-   do not have the newer `next_step` and `model_calls` fields. Run `python -m app eval --cases tests/cases` once the quota
-   is back to refresh them.
-2. **No approval step.** Rollbacks, reverts and restarts are saved as `pending_approval` and nothing can approve them yet.
-3. **The score says little about the models.** Decisions come from policy code, so a run can score 100% while the model is
+1. **No approval step.** Rollbacks, reverts and restarts are saved as `pending_approval` and nothing can approve them yet.
+2. **The score says little about the models.** Decisions come from policy code, so a run can score 100% while the model is
    down. The dashboard and the trace say when that happened.
-4. **A run that stops with an error writes no trace.** Its model calls are in `logs/app.log`, without their full text.
-5. **One run at a time is enforced inside one server.** A CLI run at the same moment could still write `mock_system/` at
+3. **A run that stops with an error writes no trace.** Its model calls are in `logs/app.log`, without their full text.
+4. **One run at a time is enforced inside one server.** A CLI run at the same moment could still write `mock_system/` at
    the same time.
-6. **The dashboard is for one person on one computer.** It listens on 127.0.0.1 only and has no login.
-7. **Very short steps** (a few milliseconds) turn green almost at once. The page shows real timing and does not slow it down.
-8. The hidden test cases are, by definition, not tested.
+5. **The dashboard is for one person on one computer.** It listens on 127.0.0.1 only and has no login.
+6. **Very short steps** (a few milliseconds) turn green almost at once. The page shows real timing and does not slow it down.
+7. The hidden test cases are, by definition, not tested.

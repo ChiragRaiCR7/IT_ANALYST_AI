@@ -34,6 +34,15 @@ asking it to verify the backend against the brief, fix what was wrong and build 
 - Wrote the task events, the server, the web page and their tests, and tried them in a browser.
 - Wrote the verification and testing reports and updated the README and the diagram.
 
+## Third session: outside review (2026-12-17)
+
+I gave Claude Code (Claude Opus 5.5) an outside review of the project. It checked each finding against the code first, then:
+
+- Ran all 15 cases live again, so every ticket points to a trace with its model calls, and kept the older traces apart.
+- Made the run survive other Groq failures, such as a request that is too large, tests first.
+- Named the specialists in the routing prompt, which stopped a wasted second call in 8 of the 15 cases.
+- Left out suggestions that did not fit Part A, such as running without an API key.
+
 ## What I decided or changed myself
 
 - I dropped ChromaDB. The first version used it for memory, but its embedding model needs a download, so I had it replaced
@@ -43,7 +52,7 @@ asking it to verify the backend against the brief, fix what was wrong and build 
 
 ## What was checked
 
-- `python -m pytest`: 78 offline tests in the first session, 128 after the second, 136 after a third pass that added a
+- `python -m pytest`: 78 offline tests in the first session, 128 after the second, 136 after a third pass, 144 after the third session. The third pass added a
   run-time check of the result against `schema/result.schema.json` (written test first; the logging and the retry of wrong
   model answers were already in place from the second session, and I confirmed them with a live run).
 - Live runs on Groq: the five samples and ten own cases all match their expected answers. The own cases' expected answers
